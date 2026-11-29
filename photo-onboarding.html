@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FF6B9D">
+  <title>Verify your photo | SKalinga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/skalinga-ui.css?v=20261021-3">
+  <link rel="stylesheet" href="assets/js/photo-liveness.bundle.css">
+  <style>
+    :root{--green:#228B57;--deep:#0F4D31;--pink:#FF6B9D;--ink:#16303F;--muted:#5F7788;--line:#E3ECE7}
+    body{min-height:100vh;margin:0;padding:24px 16px;background:linear-gradient(145deg,#f4fbf7,#fff8fb);font:400 15px/1.55 "Plus Jakarta Sans",sans-serif;color:var(--ink)}
+    .photo-shell{width:min(100%,720px);margin:0 auto}
+    .photo-brand{display:flex;align-items:center;gap:11px;margin:6px 0 24px;color:var(--deep);font:800 21px "Bricolage Grotesque",sans-serif}
+    .photo-brand img{width:42px;height:42px;border:2px solid white;border-radius:50%;object-fit:contain;background:white}
+    .photo-card{padding:clamp(22px,5vw,40px);border:1px solid var(--line);border-radius:28px;background:#fff;box-shadow:0 18px 48px rgba(34,139,87,.11)}
+    h1{margin:0 0 8px;font:800 clamp(28px,5vw,38px)/1.08 "Bricolage Grotesque",sans-serif;letter-spacing:-.04em}
+    .intro{margin:0 0 24px;color:var(--muted)}
+    .notice{margin:0 0 22px;padding:17px 18px;border:1px solid #cfe9db;border-radius:18px;background:#f4fbf7}
+    .notice strong{display:block;margin-bottom:5px;color:var(--deep)}
+    .notice p{margin:0;color:#3f6653;font-size:14px}
+    .instructions{display:grid;gap:9px;margin:0 0 24px;padding-left:22px;color:var(--muted);font-size:14px}
+    .instructions li::marker{color:var(--green);font-weight:800}
+    .consent{display:flex;align-items:flex-start;gap:11px;margin:0 0 18px;padding:15px;border-radius:16px;background:#fff0f5;font-size:13.5px}
+    .consent input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--green)}
+    .consent label{cursor:pointer}
+    .photo-status{min-height:24px;margin:0 0 12px;color:var(--muted);font-size:14px;font-weight:600}
+    .photo-status.error{color:#b42318}
+    .photo-status.success{color:var(--deep)}
+    .photo-button{width:100%;min-height:54px;border:0;border-radius:15px;background:var(--pink);color:var(--ink);font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(255,107,157,.28)}
+    .photo-button:disabled{opacity:.55;cursor:not-allowed}
+    .liveness-container{margin-top:22px}
+    .back-link{display:block;margin:18px auto 0;color:var(--green);font-size:13px;font-weight:700;text-align:center;text-decoration:none}
+    .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:480px){body{padding:15px 11px}.photo-brand{margin-bottom:16px}.photo-card{border-radius:22px}}
+  </style>
+</head>
+<body>
+  <main class="photo-shell">
+    <div class="photo-brand">
+      <img src="assets/images/sklogo.jpg" alt="">
+      <span>SKalinga Youth</span>
+    </div>
+    <section class="photo-card" aria-labelledby="photo-title">
+      <h1 id="photo-title">Add your verified photo</h1>
+      <p class="intro">One final step before using your youth account.</p>
+      <div class="notice">
+        <strong>Your photo is for your Digital Youth ID and profile only.</strong>
+        <p>A short live camera check helps us capture a current photo. This step does not scan a government ID or compare your face with an identity document.</p>
+      </div>
+      <ol class="instructions">
+        <li>Allow camera access when your browser asks.</li>
+        <li>Find a bright, well-lit place and keep your face inside the guide.</li>
+        <li>Follow the on-screen movement and lighting prompts.</li>
+      </ol>
+      <div class="consent">
+        <input id="photo-consent" type="checkbox">
+        <label for="photo-consent">I consent to Amazon Rekognition Face Liveness processing a short selfie video to verify that I am present. The verified reference photo will be stored privately and used only on my SKalinga Digital Youth ID and profile.</label>
+      </div>
+      <p id="photo-status" class="photo-status" role="status" aria-live="polite">Please review the consent to begin.</p>
+      <button id="start-liveness" class="photo-button" type="button" disabled>Start liveness check</button>
+      <div id="photo-liveness" class="liveness-container" hidden></div>
+      <a class="back-link" href="api/logout.php">Sign out</a>
+    </section>
+  </main>
+  <script src="assets/js/photo-liveness.bundle.js"></script>
+  <script src="js/auth-guard.js" data-roles="youth"></script>
+</body>
+</html>

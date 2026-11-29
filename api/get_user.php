@@ -48,6 +48,7 @@ try {
                     p.city,
                     p.province,
                     p.avatar_path,
+                    p.photo_status,
                     p.bio
                 FROM users u
                 LEFT JOIN youth_profiles p ON u.id = p.user_id
@@ -95,6 +96,7 @@ try {
                     p.city,
                     p.province,
                     p.avatar_path,
+                    p.photo_status,
                     p.bio
                 FROM users u
                 LEFT JOIN youth_profiles p ON u.id = p.user_id
@@ -166,6 +168,7 @@ try {
         'address' => $address,
         'barangay' => $user['barangay'],
         'avatar_path' => $user['avatar_path'],
+        'photo_status' => $user['photo_status'] ?? 'none',
         'bio' => $user['bio'],
         'status' => $user['status'],
         'email_verified' => postgresBoolean($user['email_verified']),

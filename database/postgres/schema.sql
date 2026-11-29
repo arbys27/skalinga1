@@ -60,10 +60,14 @@ CREATE TABLE IF NOT EXISTS public.youth_profiles (
     city varchar(100),
     province varchar(100),
     avatar_path varchar(255),
+    photo_status text NOT NULL DEFAULT 'none',
+    photo_verified_at timestamptz,
+    photo_liveness_session_id text,
     bio text,
     created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE public.youth_profiles ALTER COLUMN avatar_path TYPE text;
 CREATE INDEX IF NOT EXISTS idx_youth_profiles_firstname ON public.youth_profiles (firstname);
 CREATE INDEX IF NOT EXISTS idx_youth_profiles_lastname ON public.youth_profiles (lastname);
 CREATE INDEX IF NOT EXISTS idx_youth_profiles_barangay ON public.youth_profiles (barangay);

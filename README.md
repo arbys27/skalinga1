@@ -4,7 +4,7 @@ SKalinga is a youth e-governance platform for Barangay San Antonio, Binan, Lagun
 
 ## Stack
 
-- Frontend: plain HTML, CSS, and vanilla JavaScript
+- Frontend: plain HTML, CSS, and vanilla JavaScript (with the bundled AWS Amplify Face Liveness component)
 - Backend: PHP 8 with PDO prepared statements
 - Database: Supabase PostgreSQL through the Session Pooler
 - Database connection: PHP PDO PostgreSQL on port `5432`
@@ -35,7 +35,7 @@ The server determines the role from the database. The browser never submits or s
 
 | Database account | Application role | Redirect |
 | --- | --- | --- |
-| `users` | `youth` | `youth-portal.html` |
+| `users` | `youth` | `photo-onboarding.html` until verified, then `youth-portal.html` |
 | `admins` with role `staff` | `sk_official` | `admin-dashboard.html` |
 | `admins` with role `superadmin` | `admin` | `admin-dashboard.html` |
 
@@ -51,6 +51,11 @@ Public self-registration is disabled. A youth must first appear in the official 
 4. Step 1 verifies Voter ID, full name, and birthday.
 5. Step 2 displays the masterlist profile and collects the required mobile number, optional email, and password.
 6. The account and masterlist claim are created in one database transaction.
+7. After login, the youth completes a liveness-checked selfie before entering the portal.
+
+Photo onboarding uses AWS Rekognition Face Liveness; it does not scan government IDs
+or perform face matching. Configure the provider, private storage bucket, and apply
+the required database migration using [docs/photo-liveness-setup.md](docs/photo-liveness-setup.md).
 
 One masterlist row can only activate one account. The exact no-match response is:
 
@@ -151,10 +156,14 @@ Create the first administrator from the command line with `php scripts/create_ad
 1. Apply the PostgreSQL schema and migrations, configure `includes/config.local.php`, and create an admin with the CLI tool.
 2. Sign in with that admin and verify the admin dashboard redirect.
 3. Import a valid KK Masterlist CSV and confirm it appears as available.
-4. Activate a listed record and confirm the youth account reaches the youth portal.
+4. Activate a listed record and confirm the account is created while the existing SMS OTP flow still succeeds.
 5. Confirm the same masterlist row cannot be activated twice.
-6. With a youth session, request an admin API and confirm `403 Forbidden`.
-7. Verify `api/me.php` returns `authenticated: true` and the expected role.
+6. Confirm an unverified youth is sent to photo onboarding after login and reaches the portal after verification.
+7. With a youth session, request an admin API and confirm `403 Forbidden`.
+8. Verify `api/me.php` returns `authenticated: true` and the expected role.
+
+Run the photo-specific checks in [docs/photo-liveness-setup.md](docs/photo-liveness-setup.md)
+after configuring AWS Rekognition and the private Supabase avatars bucket.
 
 ## Troubleshooting
 

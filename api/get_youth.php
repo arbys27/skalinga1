@@ -36,7 +36,7 @@ try {
                          u.last_login, u.created_at,
                          p.firstname, p.middle_name, p.lastname, p.birthday, p.age, p.gender,
                          p.phone, p.address, p.barangay, p.house_number, p.street_name,
-                         p.subdivision_purok, p.city, p.province, p.avatar_path
+                         p.subdivision_purok, p.city, p.province, p.avatar_path, p.photo_status
                   FROM users u
                   LEFT JOIN youth_profiles p ON u.id = p.user_id
                   WHERE u.member_id = ?
@@ -63,7 +63,7 @@ try {
                          u.last_login, u.created_at,
                          p.firstname, p.middle_name, p.lastname, p.birthday, p.age, p.gender,
                          p.phone, p.address, p.barangay, p.house_number, p.street_name,
-                         p.subdivision_purok, p.city, p.province
+                         p.subdivision_purok, p.city, p.province, p.photo_status
                   FROM users u
                   LEFT JOIN youth_profiles p ON u.id = p.user_id
                   WHERE u.status = ?

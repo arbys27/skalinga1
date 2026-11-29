@@ -48,10 +48,14 @@ CREATE TABLE youth_profiles (
     city VARCHAR(100) NULL,
     province VARCHAR(100) NULL,
     avatar_path VARCHAR(255) NULL,
+    photo_status TEXT NOT NULL DEFAULT 'none',
+    photo_verified_at TIMESTAMP WITH TIME ZONE NULL,
+    photo_liveness_session_id TEXT NULL,
     bio TEXT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+ALTER TABLE youth_profiles ALTER COLUMN avatar_path TYPE TEXT;
 
 CREATE INDEX idx_youth_profiles_user_id ON youth_profiles(user_id);
 CREATE INDEX idx_youth_profiles_firstname ON youth_profiles(firstname);

@@ -42,6 +42,13 @@ function skalingaConfig(): array
             'SUPABASE_SERVICE_ROLE_KEY',
             'SUPABASE_STORAGE_BUCKET',
             'SUPABASE_INCIDENTS_BUCKET',
+            'SUPABASE_AVATARS_BUCKET',
+            'AWS_REKOGNITION_REGION',
+            'AWS_ACCESS_KEY_ID',
+            'AWS_SECRET_ACCESS_KEY',
+            'AWS_SESSION_TOKEN',
+            'AWS_COGNITO_IDENTITY_POOL_ID',
+            'AWS_FACE_LIVENESS_MIN_CONFIDENCE',
         ];
         foreach ($dotenvKeys as $key) {
             if (isset($parsedConfig[$key]) && is_string($parsedConfig[$key])) {
@@ -102,6 +109,13 @@ function skalingaConfig(): array
         'SUPABASE_SERVICE_ROLE_KEY',
         'SUPABASE_STORAGE_BUCKET',
         'SUPABASE_INCIDENTS_BUCKET',
+        'SUPABASE_AVATARS_BUCKET',
+        'AWS_REKOGNITION_REGION',
+        'AWS_ACCESS_KEY_ID',
+        'AWS_SECRET_ACCESS_KEY',
+        'AWS_SESSION_TOKEN',
+        'AWS_COGNITO_IDENTITY_POOL_ID',
+        'AWS_FACE_LIVENESS_MIN_CONFIDENCE',
     ] as $key) {
         $environmentValue = getenv($key);
         if ($environmentValue !== false && $environmentValue !== '') {

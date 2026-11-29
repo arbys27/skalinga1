@@ -124,7 +124,17 @@ try {
         ? (string)$account['username']
         : (string)(($account['email'] ?? null) ?: (($account['phone'] ?? null) ?: $account['member_id']));
     $requestedRedirect = basename(parse_url($_POST['redirect'] ?? '', PHP_URL_PATH) ?: '');
-    $youthPages = ['youth-portal.html', 'events.html', 'borrow.html', 'print.html', 'health.html', 'report.html', 'profile.html', 'public-disclosure.html'];
+    $youthPages = [
+        'youth-portal.html',
+        'photo-onboarding.html',
+        'events.html',
+        'borrow.html',
+        'print.html',
+        'health.html',
+        'report.html',
+        'profile.html',
+        'public-disclosure.html'
+    ];
     $adminPages = ['admin-dashboard.html', 'admin-masterlist.html', 'youth-registry.html', 'dashboard-events.html', 'dashboard-resources.html', 'dashboard-printing.html', 'dashboard-incidents.html', 'admin-health-announcements.html', 'dashboard-public_disclosure.html', 'dashboard-settings.html', 'admin-service-verification.html'];
     $redirect = $isAdmin
         ? (in_array($requestedRedirect, $adminPages, true) ? $requestedRedirect : 'admin-dashboard.html')

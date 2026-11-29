@@ -1,7 +1,7 @@
 # Supabase PostgreSQL schema
 
 Run `schema.sql` in the Supabase SQL editor, followed by every file in `migrations/`
-in numeric order (`001` through `013`). The files are safe to re-run.
+in numeric order. The files are safe to re-run.
 
 Migration `007_freedom_wall.sql` creates the moderated youth Freedom Wall post
 table and indexes. Apply it before using the Freedom Wall pages or APIs.
@@ -25,6 +25,10 @@ history features.
 Migration `013_printing_submission_verification.sql` adds the
 `AwaitingVerification` printing status and verification metadata for the physical
 and email-verified submission flow.
+
+Migration `020_youth_profile_liveness_photo.sql` adds verified avatar metadata and
+the per-youth liveness attempt table. Follow [docs/photo-liveness-setup.md](../../docs/photo-liveness-setup.md)
+to configure the private `avatars` bucket and AWS Rekognition Face Liveness.
 
 The original MySQL dump is `../skalinga_youth.sql`; the task-referenced
 `database/skalinga_schema.sql` is not present in this repository. The converted

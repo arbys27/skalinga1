@@ -40,6 +40,20 @@ function supabaseIncidentStorageBucket(): string
     return $bucket;
 }
 
+function supabaseAvatarsBucket(): string
+{
+    $config = skalingaConfig();
+    $bucket = trim((string)($config['SUPABASE_AVATARS_BUCKET'] ?? ''));
+    if ($bucket === '') {
+        $bucket = 'avatars';
+    }
+    if ($bucket === '' || preg_match('/^[A-Za-z0-9._-]+$/', $bucket) !== 1) {
+        throw new RuntimeException('Supabase avatars Storage bucket configuration is invalid.');
+    }
+
+    return $bucket;
+}
+
 function supabaseStorageObjectUrl(array $settings, string $objectPath): string
 {
     $segments = array_filter(explode('/', trim($objectPath, '/')), static fn($segment) => $segment !== '');

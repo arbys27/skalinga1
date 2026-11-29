@@ -23,6 +23,17 @@
           loginRedirect(!!(session && session.otp_required));
           return null;
         }
+        const currentPage = window.location.pathname.split('/').pop();
+        if (session.role === 'youth') {
+          if (session.photo_status !== 'verified' && currentPage !== 'photo-onboarding.html') {
+            window.location.replace('photo-onboarding.html');
+            return null;
+          }
+          if (session.photo_status === 'verified' && currentPage === 'photo-onboarding.html') {
+            window.location.replace('youth-portal.html');
+            return null;
+          }
+        }
         if (session.otp_off && allowedRoles.some(role => role === 'admin' || role === 'sk_official')) {
           let banner = document.getElementById('loginOtpOffBanner');
           if (!banner) {

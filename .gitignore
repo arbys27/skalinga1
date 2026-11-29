@@ -2,6 +2,7 @@
 /.env
 /.env.*
 !/.env.example
+/node_modules/
 /logs/*.log
 /uploads/
 /database/skalinga_youth.sql

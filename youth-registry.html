@@ -104,7 +104,9 @@
 
         .member-id { display: inline-block; padding: 4px 10px; border-radius: 8px; background: #f0f3f9; color: #3b4660; font: 600 12.5px 'JetBrains Mono', monospace; }
         .person { display: flex; align-items: center; gap: 12px; }
-        .person-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; }
+        .person-avatar { position: relative; width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; color: #fff; font-size: 13px; font-weight: 700; }
+        .person-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .person-avatar img + span { position: relative; }
         .person-name { font-weight: 600; }
         .person-sub { font-size: 12px; color: var(--ink-soft); margin-top: 1px; }
         .address-column { max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-soft); }
@@ -403,6 +405,10 @@
             </div>
             <div class="dyid-main">
                 <div class="dyid-person">
+                    <div class="dyid-photo-frame" aria-label="Verified youth photo">
+                        <span id="viewPhotoPlaceholder" aria-hidden="true">?</span>
+                        <img class="dyid-photo" id="viewPhoto" alt="Verified youth photo" hidden>
+                    </div>
                     <div class="dyid-details">
                         <span class="dyid-field-label">Youth Member</span>
                         <h4 class="dyid-name" id="previewName">New Member</h4>
@@ -635,7 +641,10 @@ function renderYouthTable(filtered = youthData) {
             <td><span class="member-id">${id}</span></td>
             <td>
                 <div class="person">
-                    <div class="person-avatar" style="background:${avatarColor(youth.member_id)}">${esc(initials)}</div>
+                    <div class="person-avatar" style="background:${avatarColor(youth.member_id)}">
+                        ${youth.photo_status === 'verified' ? `<img src="api/photo/get_avatar.php?member_id=${encodeURIComponent(youth.member_id)}" alt="" loading="lazy">` : ''}
+                        <span>${esc(initials)}</span>
+                    </div>
                     <div>
                         <div class="person-name">${esc(fullName)}</div>
                         <div class="person-sub">${youth.age ? esc(youth.age) + ' yrs' : ''}${youth.age && youth.gender ? ' • ' : ''}${esc(youth.gender || '')}</div>
@@ -653,6 +662,13 @@ function renderYouthTable(filtered = youthData) {
                 ${youth.status !== 'archived' ? `<button class="action-btn btn-edit" onclick="editYouth('${id}')" title="Edit member" aria-label="Edit ${esc(fullName)}"><i class="fas fa-pen"></i></button>` : ''}
             </td>`;
         tbody.appendChild(tr);
+        const avatarImage = tr.querySelector('.person-avatar img');
+        if (avatarImage) {
+            avatarImage.addEventListener('load', () => {
+                avatarImage.nextElementSibling.hidden = true;
+            }, { once: true });
+            avatarImage.addEventListener('error', () => avatarImage.remove(), { once: true });
+        }
     });
 }
 
@@ -901,6 +917,23 @@ function viewYouth(member_id) {
     document.getElementById('viewName').textContent = youthFullName(youth);
     document.getElementById('viewId').textContent = youth.member_id;
     document.getElementById('viewDate').textContent = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const initials = `${youth.firstname || ''} ${youth.lastname || ''}`
+        .trim().split(/\s+/).filter(Boolean).map(part => part[0]).join('').slice(0, 2).toUpperCase() || '?';
+    const viewPhoto = document.getElementById('viewPhoto');
+    const photoPlaceholder = document.getElementById('viewPhotoPlaceholder');
+    photoPlaceholder.textContent = initials;
+    photoPlaceholder.hidden = false;
+    viewPhoto.hidden = true;
+    viewPhoto.removeAttribute('src');
+    if (youth.photo_status === 'verified') {
+        viewPhoto.src = `api/photo/get_avatar.php?member_id=${encodeURIComponent(youth.member_id)}`;
+        viewPhoto.hidden = false;
+        viewPhoto.onerror = () => {
+            viewPhoto.hidden = true;
+            photoPlaceholder.hidden = false;
+        };
+        photoPlaceholder.hidden = true;
+    }
     viewModal.style.display = 'flex';
 }
 
