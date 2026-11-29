@@ -66,7 +66,7 @@ final class AwsRekognitionLivenessProvider
         $confidence = isset($response['Confidence']) ? (float)$response['Confidence'] : 0.0;
         $thresholdValue = $this->config['AWS_FACE_LIVENESS_MIN_CONFIDENCE'] ?? '';
         if (is_string($thresholdValue) && trim($thresholdValue) === '') {
-            $thresholdValue = 90;
+            $thresholdValue = 80;
         }
         if (!is_numeric($thresholdValue)) {
             throw new LivenessProviderConfigurationException(
@@ -84,7 +84,7 @@ final class AwsRekognitionLivenessProvider
             return [
                 'passed' => false,
                 'message' => $status === 'SUCCEEDED'
-                    ? 'Liveness check was not confident enough. Please try again in good lighting.'
+                    ? 'We could not confidently verify the live capture. Center your face, hold the camera steady at eye level, and follow the on-screen prompts before trying again.'
                     : 'Liveness check did not complete successfully. Please try again.',
                 'image_bytes' => null,
             ];

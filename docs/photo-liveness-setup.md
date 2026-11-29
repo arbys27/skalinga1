@@ -32,7 +32,7 @@ AWS_ACCESS_KEY_ID=<server IAM access key>
 AWS_SECRET_ACCESS_KEY=<server IAM secret>
 AWS_SESSION_TOKEN=<optional temporary-session token>
 AWS_COGNITO_IDENTITY_POOL_ID=<region>:<identity-pool-uuid>
-AWS_FACE_LIVENESS_MIN_CONFIDENCE=90
+AWS_FACE_LIVENESS_MIN_CONFIDENCE=80
 ```
 
 The Cognito identity pool must allow unauthenticated/guest identities. Its
@@ -42,10 +42,15 @@ to create or retrieve sessions. The Cognito identity pool ID and AWS region are
 client configuration and are returned by the authenticated session endpoint.
 No AWS secret or Supabase service-role key is sent to the browser.
 
-The starter confidence threshold is 90/100. Validate and tune it for the
-deployment's supported devices, lighting, and expected false-accept/false-reject
-rates before production. Liveness is probabilistic and is not an identity
-document check.
+The default minimum confidence threshold is 80/100 to reduce false rejections
+while still requiring AWS Face Liveness to return a successful server-verified
+result. Lowering the threshold can increase false acceptance, so test it with
+the deployment's supported devices and monitor false-accept/false-reject rates
+before production. Do not replace this check with face detection or blinking
+alone; those do not provide equivalent liveness protection. On Render, update
+`AWS_FACE_LIVENESS_MIN_CONFIDENCE` to `80` (or remove the override to use the
+default) and redeploy/restart the service. Liveness is probabilistic and is not
+an identity document check.
 
 ## Browser bundle
 
