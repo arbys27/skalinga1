@@ -94,10 +94,22 @@ try {
     $youthStmt->execute([$normalizedIdentifier, $phoneIdentifier]);
     $youth = $youthStmt->fetch() ?: null;
 
+    $passwordMatches = null;
     if ($admin && $youth) {
-        error_log('[Auth Login] Identifier collision detected.');
-        $recordFailedAttempt();
-        authJsonResponse(['success' => false, 'message' => 'Invalid credentials.'], 401);
+        $adminPasswordMatches = password_verify($password, (string)$admin['password_hash']);
+        $youthPasswordMatches = password_verify($password, (string)$youth['password_hash']);
+        if ($adminPasswordMatches === $youthPasswordMatches) {
+            error_log('[Auth Login] Identifier collision could not be resolved uniquely.');
+            $recordFailedAttempt();
+            authJsonResponse(['success' => false, 'message' => 'Invalid credentials.'], 401);
+        }
+
+        if ($adminPasswordMatches) {
+            $youth = null;
+        } else {
+            $admin = null;
+        }
+        $passwordMatches = true;
     }
 
     $account = $admin ?: $youth;
@@ -105,7 +117,9 @@ try {
     if (!$account) {
         password_verify($password, password_hash('SKalinga unknown account dummy password', PASSWORD_DEFAULT));
     }
-    $passwordMatches = password_verify($password, $passwordHash);
+    if ($passwordMatches === null) {
+        $passwordMatches = password_verify($password, $passwordHash);
+    }
     if (!$account || !$passwordMatches || strtolower((string)($account['status'] ?? '')) !== 'active') {
         $recordFailedAttempt();
         authJsonResponse(['success' => false, 'message' => 'Invalid credentials.'], 401);

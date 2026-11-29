@@ -110,11 +110,13 @@ try {
         masterlistJsonResponse(['success' => false, 'message' => 'Mobile number already registered.'], 409);
     }
 
-    $stmt = $pdo->prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1');
-    $stmt->execute([$email]);
-    if ($stmt->fetch()) {
+    if (masterlistEmailInUse($pdo, $email)) {
         $pdo->rollBack();
-        masterlistJsonResponse(['success' => false, 'message' => 'Email already registered.'], 409);
+        masterlistJsonResponse([
+            'success' => false,
+            'field' => 'email',
+            'message' => 'This email is already in use. Please use another email address.'
+        ], 409);
     }
 
     do {

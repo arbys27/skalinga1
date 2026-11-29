@@ -49,6 +49,19 @@ function submittedMasterlistName(array $input): string
         : '';
 }
 
+function masterlistEmailInUse(PDO $pdo, string $email): bool
+{
+    $stmt = $pdo->prepare(
+        'SELECT 1 FROM users WHERE LOWER(email) = LOWER(?)
+         UNION ALL
+         SELECT 1 FROM admins
+         WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?)
+         LIMIT 1'
+    );
+    $stmt->execute([$email, $email, $email]);
+    return $stmt->fetchColumn() !== false;
+}
+
 function masterlistClientIp(): string
 {
     return clientIp();

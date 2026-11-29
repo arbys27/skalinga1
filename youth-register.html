@@ -149,8 +149,10 @@ input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 4px rgba(34,139,
 
       <ol class="steps" aria-label="Account activation steps">
         <li id="stepOneIndicator" class="active"><b>1</b><span>Find your record</span></li>
-        <li class="line" id="stepLine" aria-hidden="true"></li>
-        <li id="stepTwoIndicator"><b>2</b><span>Set up account</span></li>
+        <li class="line" id="stepLineOne" aria-hidden="true"></li>
+        <li id="stepTwoIndicator"><b>2</b><span>Verify mobile</span></li>
+        <li class="line" id="stepLineTwo" aria-hidden="true"></li>
+        <li id="stepThreeIndicator"><b>3</b><span>Set up account</span></li>
       </ol>
 
       <section id="stepOne" class="view">
@@ -181,11 +183,30 @@ input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 4px rgba(34,139,
             </dl>
           </div>
         </div>
-        <form id="activationForm">
+        <div id="phoneVerification">
+          <p class="note">Verify your mobile number first. You can enter your email and account details after verification.</p>
+          <form id="phoneVerificationForm">
+          <div class="field"><label for="mobile">Mobile number</label><div class="inp"><svg class="ic"><use href="#r-ph"/></svg><input type="tel" id="mobile" placeholder="09XXXXXXXXX or +639XXXXXXXXX" autocomplete="tel" required></div><p class="hint">Enter a Philippine number in 09XXXXXXXXX, 9XXXXXXXXX, 639XXXXXXXXX, or +639XXXXXXXXX format.</p></div>
+          <div id="phoneOtpControls">
+            <div class="field">
+              <button type="submit" class="btn" id="sendPhoneOtp">Send phone verification code</button>
+            </div>
+            <div class="field" id="phoneOtpField" hidden><label for="phoneOtp">6-digit verification code</label><div class="inp"><svg class="ic"><use href="#r-k"/></svg><input type="text" id="phoneOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div></div>
+            <button type="button" class="back-link" id="verifyPhoneOtp" hidden>Verify phone number</button>
+            <button type="button" class="btn" id="continuePhoneSetup" hidden>Continue to account setup</button>
+            <span id="phoneOtpStatus" class="status-message" role="status" aria-live="polite"></span>
+          </div>
+          <button type="button" class="back-link" id="backToRecord"><svg class="ic"><use href="#r-back"/></svg>Back to record verification</button>
+          </form>
+        </div>
+        <div id="accountSetup" hidden>
+         <form id="activationForm">
           <input type="hidden" id="activationFirstName" name="first_name">
           <input type="hidden" id="activationMiddleName" name="middle_name">
           <input type="hidden" id="activationLastName" name="last_name">
           <input type="hidden" id="activationBirthday" name="birthday">
+          <input type="hidden" id="activationMobile" name="mobile">
+          <p class="note">Mobile verified: <strong id="verifiedMobileDisplay"></strong></p>
           <div class="form-grid">
             <div class="field"><label for="houseNumber">House Number</label><div class="inp"><svg class="ic"><use href="#r-id"/></svg><input type="text" id="houseNumber" name="house_number" placeholder="Enter house number" maxlength="100" autocomplete="address-line1" required></div></div>
             <div class="field"><label for="streetName">Street Name</label><div class="inp"><svg class="ic"><use href="#r-id"/></svg><input type="text" id="streetName" name="street_name" placeholder="Enter street name" maxlength="150" autocomplete="address-line2" required></div></div>
@@ -193,18 +214,7 @@ input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 4px rgba(34,139,
             <div class="field"><label for="city">City</label><div class="inp"><svg class="ic"><use href="#r-id"/></svg><input type="text" id="city" name="city" placeholder="Enter city" maxlength="100" autocomplete="address-level2" required></div></div>
             <div class="field"><label for="province">Province</label><div class="inp"><svg class="ic"><use href="#r-id"/></svg><input type="text" id="province" name="province" placeholder="Enter province" maxlength="100" autocomplete="address-level1" required></div></div>
           </div>
-          <div class="field"><label for="mobile">Mobile number</label><div class="inp"><svg class="ic"><use href="#r-ph"/></svg><input type="tel" id="mobile" name="mobile" placeholder="09XXXXXXXXX or +639XXXXXXXXX" autocomplete="tel" required></div><p class="hint">Enter a Philippine number in 09XXXXXXXXX, 9XXXXXXXXX, 639XXXXXXXXX, or +639XXXXXXXXX format.</p></div>
-          <div id="phoneOtpControls" hidden>
-           <div id="phoneOtpSendChallenge">
-            <button type="button" class="back-link" id="sendPhoneOtp">Send phone verification code</button>
-           </div>
-            <div class="field" id="phoneOtpField" hidden><label for="phoneOtp">6-digit verification code</label><div class="inp"><svg class="ic"><use href="#r-k"/></svg><input type="text" id="phoneOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></div></div>
-           <div id="phoneOtpVerifyChallenge" hidden>
-            <button type="button" class="back-link" id="verifyPhoneOtp" hidden>Verify phone number</button>
-           </div>
-            <span id="phoneOtpStatus" class="status-message" role="status" aria-live="polite"></span>
-          </div>
-          <div class="field"><label for="email">Email address</label><div class="inp"><svg class="ic"><use href="#r-m"/></svg><input type="email" id="email" name="email" placeholder="juan@example.com" autocomplete="email" required></div></div>
+          <div class="field"><label for="email">Email address</label><div class="inp"><svg class="ic"><use href="#r-m"/></svg><input type="email" id="email" name="email" placeholder="juan@example.com" autocomplete="email" maxlength="254" required></div><span id="emailStatus" class="status-message" role="status" aria-live="polite"></span></div>
           <div class="field"><label for="password">Create password</label><div class="inp pw"><svg class="ic"><use href="#r-k"/></svg><input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required><button type="button" class="eye" id="togglePw" aria-label="Show passwords"><svg class="ic"><use href="#r-eye"/></svg></button></div><p class="hint">Use at least 8 characters.</p></div>
           <div class="field"><label for="confirmPassword">Confirm password</label><div class="inp"><svg class="ic"><use href="#r-k"/></svg><input type="password" id="confirmPassword" name="confirm_password" minlength="8" autocomplete="new-password" required></div></div>
           <div class="consent"><input type="checkbox" id="privacyConsent" required><label for="privacyConsent">I agree to the Data Privacy Policy and consent to the processing of my data under RA 10173.</label></div>
@@ -215,8 +225,9 @@ input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 4px rgba(34,139,
             <p class="turnstile-message" id="activationTurnstileMessage" aria-live="polite"></p>
           </div>
           <button type="submit" class="btn" id="activationSubmit" disabled>Activate account</button>
-          <button type="button" class="back-link" id="backButton"><svg class="ic"><use href="#r-back"/></svg>Back to verification</button>
-        </form>
+          <button type="button" class="back-link" id="backButton"><svg class="ic"><use href="#r-back"/></svg>Back to mobile verification</button>
+         </form>
+        </div>
       </section>
 
       <p class="signin required-note">Already have an account? <a href="login.html">Sign in here</a></p>
@@ -226,26 +237,31 @@ input:focus{outline:none;border-color:var(--g);box-shadow:0 0 0 4px rgba(34,139,
 
 <script>
 const $=id=>document.getElementById(id);
-const verifyForm=$('verifyForm'),activationForm=$('activationForm'),stepOne=$('stepOne'),stepTwo=$('stepTwo');
+const verifyForm=$('verifyForm'),phoneVerificationForm=$('phoneVerificationForm'),activationForm=$('activationForm'),stepOne=$('stepOne'),stepTwo=$('stepTwo');
 const verifyStatus=$('verifyStatus'),activationStatus=$('activationStatus'),verifySubmit=$('verifySubmit'),activationSubmit=$('activationSubmit');
+const phoneVerification=$('phoneVerification'),accountSetup=$('accountSetup'),emailInput=$('email');
 let activationChallenge;
 let verifiedActivationMobile = '';
+let emailCheckRequest=0,emailCheckTimer,checkedActivationEmail='',checkedActivationEmailAvailable=false;
 const today = new Date();
 $('birthday').max = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 
 function setStatus(el,message,type){el.textContent=message||'';el.className='status-message '+(type||'')}
 function setStep(n){
-  const first=n===1;
+  const first=n===1,details=n===3;
   stepOne.classList.toggle('hidden',!first);stepTwo.classList.toggle('hidden',first);
+  phoneVerification.hidden=details;accountSetup.hidden=!details;
   $('stepOneIndicator').classList.toggle('active',first);$('stepOneIndicator').classList.toggle('done',!first);
-  $('stepTwoIndicator').classList.toggle('active',!first);$('stepLine').classList.toggle('on',!first);
+  $('stepTwoIndicator').classList.toggle('active',n===2);$('stepTwoIndicator').classList.toggle('done',details);
+  $('stepThreeIndicator').classList.toggle('active',details);
+  $('stepLineOne').classList.toggle('on',!first);$('stepLineTwo').classList.toggle('on',details);
   $('stepOneIndicator').querySelector('b').textContent=first?'1':'✓';
-  if(!first&&!activationChallenge){
+  $('stepTwoIndicator').querySelector('b').textContent=details?'✓':'2';
+  if(details&&!activationChallenge){
     window.prepareTurnstileForm(activationForm,'activate',activationSubmit,$('activationTurnstileMessage')).then(challenge=>{activationChallenge=challenge});
-    $('phoneOtpControls').hidden=false;
   }
   scrollTo({top:0,behavior:'smooth'});
-  (first?$('firstName'):$('mobile')).focus({preventScroll:true});
+  (first?$('firstName'):(details?emailInput:$('mobile'))).focus({preventScroll:true});
 }
 const prettyDate=v=>{const d=new Date(`${v}T00:00:00`);return isNaN(d)?(v||''):d.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'})};
 
@@ -258,10 +274,16 @@ verifyForm.addEventListener('submit',async e=>{
     const p=result.profile,name=[p.first_name,p.middle_name,p.last_name].filter(Boolean).join(' ');
     $('profileName').textContent=name;$('avatar').textContent=(p.first_name||name||'?').trim().charAt(0).toUpperCase();
     $('profileBirthday').textContent=prettyDate(p.birthday);$('profileAge').textContent=p.age;$('profileSex').textContent=p.sex;$('profileAddress').textContent=p.address;
+    activationForm.reset();
     $('activationFirstName').value=$('firstName').value.trim();
     $('activationMiddleName').value=$('middleName').value.trim();
     $('activationLastName').value=$('lastName').value.trim();
     $('activationBirthday').value=$('birthday').value;
+    activationChallenge?.reset();
+    verifiedActivationMobile='';
+    $('mobile').value='';$('phoneOtp').value='';$('activationMobile').value='';
+    $('phoneOtpField').hidden=true;$('verifyPhoneOtp').hidden=true;
+    setStatus($('phoneOtpStatus'),'','');resetActivationEmailCheck();
     setStep(2);
   }catch(err){setStatus(verifyStatus,'Unable to verify your record. Please try again.','error')}
   finally{verifySubmit.textContent='Find my record'}
@@ -270,8 +292,10 @@ verifyForm.addEventListener('submit',async e=>{
 $('mobile').addEventListener('input',e=>{
   if(verifiedActivationMobile!==normalizePhoneForBrowser(e.target.value)){
     verifiedActivationMobile='';
-    $('phoneOtpField').hidden=true;$('phoneOtpVerifyChallenge').hidden=true;$('verifyPhoneOtp').hidden=true;
-    setStatus($('phoneOtpStatus'),'Verify this number before account activation.','');
+    $('activationMobile').value='';
+    $('phoneOtpField').hidden=true;$('verifyPhoneOtp').hidden=true;$('phoneOtp').value='';
+    $('continuePhoneSetup').hidden=true;
+    setStatus($('phoneOtpStatus'),'Verify this number before account setup.','');
   }
 });
 function normalizePhoneForBrowser(value){
@@ -288,7 +312,8 @@ $('togglePw').addEventListener('click',()=>{
   $('togglePw').setAttribute('aria-label',show?'Hide passwords':'Show passwords');
 });
 
-$('sendPhoneOtp').addEventListener('click',async()=>{
+phoneVerificationForm.addEventListener('submit',async e=>{
+  e.preventDefault();
   const phone=normalizePhoneForBrowser($('mobile').value);
   if(!phone){setStatus($('phoneOtpStatus'),'Enter a valid Philippine mobile number (09XXXXXXXXX).','error');return}
   const button=$('sendPhoneOtp');button.disabled=true;button.textContent='Sending code...';
@@ -298,27 +323,83 @@ $('sendPhoneOtp').addEventListener('click',async()=>{
     const r=await fetch('api/send_registration_otp.php',{method:'POST',body:data}),result=await r.json();
     if(!r.ok||!result.success){setStatus($('phoneOtpStatus'),result.message||'Unable to send a verification code.','error');return}
     $('mobile').value=result.normalizedPhone||phone;
-    verifiedActivationMobile='';$('phoneOtpField').hidden=false;$('phoneOtpVerifyChallenge').hidden=false;$('verifyPhoneOtp').hidden=false;
+    verifiedActivationMobile='';$('activationMobile').value='';$('phoneOtpField').hidden=false;$('verifyPhoneOtp').hidden=false;$('continuePhoneSetup').hidden=true;
     setStatus($('phoneOtpStatus'),result.message,'success');$('phoneOtp').focus();
   }catch(err){setStatus($('phoneOtpStatus'),'Unable to send the verification code. Please try again.','error')}
-  finally{phoneOtpSendChallenge?.reset();button.textContent='Send phone verification code'}
+  finally{button.disabled=false;button.textContent='Send phone verification code'}
 });
 
 $('verifyPhoneOtp').addEventListener('click',async()=>{
   const button=$('verifyPhoneOtp');button.disabled=true;button.textContent='Verifying...';
+  if(!/^\d{6}$/.test($('phoneOtp').value.trim())){
+    setStatus($('phoneOtpStatus'),'Enter the six-digit verification code.','error');
+    button.disabled=false;button.textContent='Verify phone number';return;
+  }
   try{
     const data=new FormData();data.set('otp',$('phoneOtp').value.trim());
     data.set('csrf_token',await registrationCsrfToken());
     const r=await fetch('api/verify_registration_otp.php',{method:'POST',body:data}),result=await r.json();
     if(!r.ok||!result.success){setStatus($('phoneOtpStatus'),result.message||'Unable to verify this code.','error');return}
-    verifiedActivationMobile=result.normalizedPhone||normalizePhoneForBrowser($('mobile').value);$('mobile').value=verifiedActivationMobile;setStatus($('phoneOtpStatus'),'Mobile number verified. You can activate your account.','success');
+    verifiedActivationMobile=result.normalizedPhone||normalizePhoneForBrowser($('mobile').value);
+    $('mobile').value=verifiedActivationMobile;$('activationMobile').value=verifiedActivationMobile;
+    $('verifiedMobileDisplay').textContent=verifiedActivationMobile;
+    $('phoneOtpField').hidden=true;$('verifyPhoneOtp').hidden=true;
+    $('continuePhoneSetup').hidden=false;
+    setStatus($('phoneOtpStatus'),'Mobile number verified. Continue to enter your account details.','success');
+    setStep(3);
   }catch(err){setStatus($('phoneOtpStatus'),'Unable to verify the code. Please try again.','error')}
-  finally{button.textContent='Verify phone number'}
+  finally{button.disabled=false;button.textContent='Verify phone number'}
+});
+$('phoneOtp').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();$('verifyPhoneOtp').click()}
+});
+
+function resetActivationEmailCheck(){
+  clearTimeout(emailCheckTimer);
+  emailCheckRequest++;checkedActivationEmail='';checkedActivationEmailAvailable=false;
+  emailInput.setCustomValidity('');setStatus($('emailStatus'),'','');
+}
+async function checkActivationEmail(){
+  const email=emailInput.value.trim();
+  emailInput.value=email;
+  if(!emailInput.checkValidity()){return false}
+  if(checkedActivationEmail===email){return checkedActivationEmailAvailable}
+  const requestId=++emailCheckRequest;
+  checkedActivationEmail='';checkedActivationEmailAvailable=false;
+  setStatus($('emailStatus'),'Checking email availability...','');
+  try{
+    const data=new FormData();data.set('email',email);data.set('csrf_token',await registrationCsrfToken());
+    const r=await fetch('api/check_activation_email.php',{method:'POST',body:data}),result=await r.json();
+    if(requestId!==emailCheckRequest)return false;
+    if(!r.ok||!result.success){
+      setStatus($('emailStatus'),result.message||'Unable to check this email right now.','error');
+      return false;
+    }
+    checkedActivationEmail=email;checkedActivationEmailAvailable=result.available===true;
+    const message=result.message|| (checkedActivationEmailAvailable?'Email is available.':'This email is already in use.');
+    emailInput.setCustomValidity(checkedActivationEmailAvailable?'':message);
+    setStatus($('emailStatus'),message,checkedActivationEmailAvailable?'success':'error');
+    return checkedActivationEmailAvailable;
+  }catch(err){
+    if(requestId===emailCheckRequest)setStatus($('emailStatus'),'Unable to check this email right now. Please try again.','error');
+    return false;
+  }
+}
+emailInput.addEventListener('input',()=>{
+  resetActivationEmailCheck();
+  clearTimeout(emailCheckTimer);
+  if(emailInput.value.trim()&&emailInput.checkValidity()){
+    emailCheckTimer=setTimeout(checkActivationEmail,500);
+  }
+});
+emailInput.addEventListener('blur',()=>{
+  if(emailInput.value.trim()&&emailInput.checkValidity())checkActivationEmail();
 });
 
 activationForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(!verifiedActivationMobile||verifiedActivationMobile!==normalizePhoneForBrowser($('mobile').value)){setStatus(activationStatus,'Verify your mobile number before activating your account.','error');return}
+  if(!verifiedActivationMobile||verifiedActivationMobile!==$('activationMobile').value){setStatus(activationStatus,'Verify your mobile number before activating your account.','error');setStep(2);return}
+  if(!await checkActivationEmail()){emailInput.focus();return}
   if($('password').value!==$('confirmPassword').value){setStatus(activationStatus,'Passwords do not match.','error');$('confirmPassword').focus();return}
   activationSubmit.disabled=true;activationSubmit.textContent='Activating...';setStatus(activationStatus,'','');
   try{
@@ -326,7 +407,14 @@ activationForm.addEventListener('submit',async e=>{
     if (activationChallenge && activationChallenge.token()) data.set('cf-turnstile-response', activationChallenge.token());
     data.set('csrf_token',await registrationCsrfToken());
     const r=await fetch('api/masterlist_activate.php',{method:'POST',body:data}), result=await r.json();
-    if(!result.success){setStatus(activationStatus,result.message||'Unable to activate your account.','error');return}
+    if(!result.success){
+      if(result.field==='email'){
+        checkedActivationEmail=emailInput.value.trim();checkedActivationEmailAvailable=false;
+        emailInput.setCustomValidity(result.message||'This email is already in use.');
+        setStatus($('emailStatus'),result.message||'This email is already in use.','error');emailInput.focus();
+      }else setStatus(activationStatus,result.message||'Unable to activate your account.','error');
+      return;
+    }
     setStatus(activationStatus,`Account activated. Your Member ID is ${result.member_id}. Taking you to sign in...`,'success');
     activationSubmit.disabled=true;
     setTimeout(()=>{location.href=result.redirect||'login.html'},1800);
@@ -341,7 +429,9 @@ async function registrationCsrfToken(){
   return result.csrf_token;
 }
 
-$('backButton').addEventListener('click',()=>setStep(1));
+$('backButton').addEventListener('click',()=>setStep(2));
+$('continuePhoneSetup').addEventListener('click',()=>setStep(3));
+$('backToRecord').addEventListener('click',()=>setStep(1));
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.closest('.mosaic'))e.target.remove()},true);
 </script>
 <script src="assets/js/loader.js?v=3"></script>

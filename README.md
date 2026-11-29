@@ -88,6 +88,7 @@ Authenticated youth can submit feedback, suggestions, concerns, or other posts a
 - `GET api/me.php` - current session user and role, or `401`
 - `GET api/logout.php` - clears the session and redirects to `login.html`
 - `POST api/masterlist_verify.php` - verifies a KK Masterlist record
+- `POST api/check_activation_email.php` - checks email availability after mobile verification
 - `POST api/masterlist_activate.php` - activates a verified youth account
 - `POST api/request_password_reset.php` - sends a youth account password-reset OTP by email
 - `POST api/reset_password.php` - verifies the OTP and updates the youth account password

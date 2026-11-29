@@ -120,20 +120,20 @@ not yet have individual pending-request records.
 
 | ID | Test flow | Expected |
 |---|---|---|
-| AUTH-031 | Open registration as unauthenticated user. | Two-step activation UI renders with progress state. |
+| AUTH-031 | Open registration as unauthenticated user. | Three-step activation UI renders with progress state. |
 | AUTH-032 | Submit empty verification step. | Required voter ID, name, and birthday errors. |
 | AUTH-033 | Submit unknown voter ID. | Exact no-match response; no masterlist data leakage. |
 | AUTH-034 | Submit correct voter ID with wrong name. | Verification fails. |
 | AUTH-035 | Submit correct voter ID/name with wrong birthday. | Verification fails. |
-| AUTH-036 | Submit correct voter ID/name/birthday. | Masterlist profile is returned and step two opens. |
+| AUTH-036 | Submit correct voter ID/name/birthday. | Masterlist profile is returned and mobile verification opens. |
 | AUTH-037 | Test invalid phone length, letters, spaces, and invalid prefix. | Server and client reject invalid phone format. |
-| AUTH-038 | Test optional email blank, invalid email, and duplicate email. | Blank is allowed if intended; invalid/duplicate values reject safely. |
-| AUTH-039 | Test password below minimum and mismatched confirmation. | Form cannot activate. |
-| AUTH-040 | Submit without privacy consent. | Activation is blocked. |
-| AUTH-041 | Activate valid record. | User, profile, and masterlist claim are created atomically. |
-| AUTH-042 | Repeat activation for the same record. | Rejected as already claimed; no duplicate user/profile. |
-| AUTH-043 | Force a database failure during activation. | Transaction rolls back user, profile, and claim together. |
-| AUTH-044 | Refresh/back between steps. | No accidental duplicate activation or stale verification bypass. |
+| AUTH-038 | Verify the mobile number with a valid OTP. | Account details appear only after successful phone verification. |
+| AUTH-039 | Enter an existing youth/admin email in account setup. | Availability check rejects it; final activation also rejects a duplicate email. |
+| AUTH-040 | Test invalid email, password below minimum, and mismatched confirmation. | Form cannot activate. |
+| AUTH-041 | Submit without privacy consent. | Activation is blocked. |
+| AUTH-042 | Activate valid record. | User, profile, and masterlist claim are created atomically. |
+| AUTH-043 | Repeat activation for the same record. | Rejected as already claimed; no duplicate user/profile. |
+| AUTH-044 | Force a database failure during activation; go back from account setup and edit the mobile number. | Transaction rolls back user, profile, and claim together; account setup stays hidden until the new number is verified. |
 
 ## 2.4 Password reset and OTP
 
