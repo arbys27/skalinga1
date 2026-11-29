@@ -66,7 +66,7 @@ final class AwsRekognitionLivenessProvider
         $confidence = isset($response['Confidence']) ? (float)$response['Confidence'] : 0.0;
         $thresholdValue = $this->config['AWS_FACE_LIVENESS_MIN_CONFIDENCE'] ?? '';
         if (is_string($thresholdValue) && trim($thresholdValue) === '') {
-            $thresholdValue = 80;
+            $thresholdValue = 70;
         }
         if (!is_numeric($thresholdValue)) {
             throw new LivenessProviderConfigurationException(
