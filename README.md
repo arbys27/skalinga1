@@ -104,7 +104,7 @@ Authenticated youth can submit feedback, suggestions, concerns, or other posts a
 - `GET api/get_resources.php` / `POST api/add_resource.php` / `POST api/update_resource.php` - admin inventory management with signed stock adjustments
 - `php scripts/overdue_reminders.php` - marks expired loans overdue and sends one retryable SMS reminder per loan
 
-Login OTP uses EmailJS over HTTPS. Configure the exact template variables and server-side private key access described in [docs/EMAILJS_SETUP.md](docs/EMAILJS_SETUP.md). Codes expire after 10 minutes and are limited to five verification attempts. Youth activation uses UniSMS only for mobile verification; SMS is not used for login or service verification.
+Login OTP uses EmailJS over HTTPS. Configure the exact template variables and server-side private key access described in [docs/EMAILJS_SETUP.md](docs/EMAILJS_SETUP.md). Codes expire after 10 minutes and are limited to five verification attempts. Youth activation uses iProg only for mobile verification; SMS is not used for login or service verification.
 
 ### Admin masterlist
 
