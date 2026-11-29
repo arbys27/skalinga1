@@ -56,15 +56,16 @@ Report photo and video objects are stored in the dedicated incidents bucket; the
    | `EMAILJS_PUBLIC_KEY` | EmailJS public key |
    | `EMAILJS_PRIVATE_KEY` | EmailJS private key; enable server-side and non-browser access in Account → Security |
    | `EMAILJS_MONTHLY_LIMIT` | Optional monthly cap; defaults to `200` |
-   | `SMS_DRIVER` | `iprog` |
-   | `IPROG_API_TOKEN` | iProg SMS API token |
-   | `IPROG_SMS_PROVIDER` | Optional iProg route (`0`, `1`, or `2`) |
+   | `SMS_DRIVER` | `unisms` |
+   | `UNISMS_API_KEY` | UniSMS API secret key |
+   | `UNISMS_SENDER_ID` | Sender ID approved for your UniSMS account |
    | `SUPABASE_URL` | Supabase project URL, e.g. `https://<PROJECT_REF>.supabase.co` |
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key; keep server-side and never expose it to browsers |
    | `SUPABASE_STORAGE_BUCKET` | Private Storage bucket name; use `printing` |
    | `SUPABASE_INCIDENTS_BUCKET` | Private incident-attachments bucket name; use `incidents` |
 
-   Never put actual secret values in GitHub or this chat. iProg is used only for the youth activation phone check. EmailJS private keys must remain server-side.
+   Never put actual secret values in GitHub or this chat. UniSMS is used for youth activation mobile verification. EmailJS private keys must remain server-side.
+   `UNISMS_API_KEY` is the UniSMS API secret key; the server sends it using HTTP Basic Auth as the username with an empty password.
 
    Generate `SITE_KEY` in PowerShell:
 
@@ -92,7 +93,7 @@ Render Free is suitable for a temporary demo, not reliable production use:
 
 The Render free plan may not provide an interactive service shell. Run these commands from your local project folder instead, using XAMPP PHP with `pdo_pgsql` and `pgsql` enabled:
 
-1. Copy `.env.example` to `.env`. Fill in the same Supabase Session Pooler host, username, and database password as the Render variables. Use a private local `SITE_KEY`; it can differ from Render's. Fill in EmailJS settings for login OTP and iProg settings for youth activation testing.
+1. Copy `.env.example` to `.env`. Fill in the same Supabase Session Pooler host, username, and database password as the Render variables. Use a private local `SITE_KEY`; it can differ from Render's. Fill in EmailJS settings for login OTP and UniSMS settings for youth activation testing.
 2. Open PowerShell in the project folder and run:
 
    ```powershell

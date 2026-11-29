@@ -26,26 +26,22 @@ function normalizePhPhone(string $phone): string
     throw new InvalidArgumentException('Enter a valid Philippine mobile number (09XXXXXXXXX).');
 }
 
-function smsIprogMessageId(string $responseBody): ?string
+function smsUniSmsReferenceId(string $responseBody): ?string
 {
     $decoded = json_decode($responseBody, true);
-    if (!is_array($decoded)) {
+    $message = is_array($decoded) ? ($decoded['message'] ?? null) : null;
+    $referenceId = is_array($message) ? ($message['reference_id'] ?? null) : null;
+    if (!is_string($referenceId) || trim($referenceId) === '') {
         return null;
     }
 
-    $messageId = $decoded['message_id'] ?? null;
-    if ((!is_string($messageId) || trim($messageId) === '')
-        && isset($decoded['data']) && is_array($decoded['data'])) {
-        $messageId = $decoded['data']['message_id'] ?? null;
-    }
-
-    return is_string($messageId) && trim($messageId) !== '' ? trim($messageId) : null;
+    return trim($referenceId);
 }
 
 function sendOTP(string $mobile, string $message): array
 {
     $config = skalingaConfig();
-    $driver = strtolower(trim((string)($config['SMS_DRIVER'] ?? 'iprog')));
+    $driver = strtolower(trim((string)($config['SMS_DRIVER'] ?? 'unisms')));
     $recipient = normalizePhPhone($mobile);
     if ($message === '' || strlen($message) > 670) {
         throw new InvalidArgumentException('The SMS message must contain 1 to 670 characters.');
@@ -58,41 +54,37 @@ function sendOTP(string $mobile, string $message): array
             . smsMaskPhone($recipient) . '; OTP was not logged or sent.');
         throw new RuntimeException('SMS log driver cannot deliver activation codes.');
     }
-    if ($driver !== 'iprog') {
-        throw new RuntimeException('SMS_DRIVER must be iprog or log.');
+    if ($driver !== 'unisms') {
+        throw new RuntimeException('SMS_DRIVER must be unisms or log.');
     }
 
     if (!function_exists('curl_init')) {
         throw new RuntimeException('The PHP cURL extension is required to send OTP messages.');
     }
 
-    $apiToken = trim((string)($config['IPROG_API_TOKEN'] ?? ''));
-    if ($apiToken === '') {
-        throw new RuntimeException('iProg SMS API token is not configured.');
+    $apiKey = trim((string)($config['UNISMS_API_KEY'] ?? ''));
+    $senderId = trim((string)($config['UNISMS_SENDER_ID'] ?? ''));
+    if ($apiKey === '' || $senderId === '') {
+        throw new RuntimeException('UniSMS API secret key and approved sender ID are not configured.');
     }
 
-    $phoneNumber = ltrim($recipient, '+');
-    $requestBody = [
-        'api_token' => $apiToken,
-        'phone_number' => $phoneNumber,
-        'message' => $message,
-    ];
-    $provider = trim((string)($config['IPROG_SMS_PROVIDER'] ?? ''));
-    if ($provider !== '') {
-        $requestBody['sms_provider'] = $provider;
-    }
-
-    $curl = curl_init('https://www.iprogsms.com/api/v1/sms_messages');
+    $curl = curl_init('https://unismsapi.com/api/sms');
     if ($curl === false) {
-        throw new RuntimeException('Unable to initialize the iProg SMS connection.');
+        throw new RuntimeException('Unable to initialize the UniSMS connection.');
     }
     curl_setopt_array($curl, [
         CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode($requestBody, JSON_THROW_ON_ERROR),
+        CURLOPT_POSTFIELDS => json_encode([
+            'content' => $message,
+            'sender_id' => $senderId,
+            'recipient' => $recipient,
+        ], JSON_THROW_ON_ERROR),
         CURLOPT_HTTPHEADER => [
             'Content-Type: application/json',
             'Accept: application/json',
         ],
+        CURLOPT_USERPWD => $apiKey . ':',
+        CURLOPT_HTTPAUTH => CURLAUTH_BASIC,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 5,
         CURLOPT_TIMEOUT => 15,
@@ -107,22 +99,22 @@ function sendOTP(string $mobile, string $message): array
     $curlError = curl_error($curl);
     curl_close($curl);
     $responseBody = is_string($response) ? trim($response) : '';
-    $safeResponse = smsRedactText($responseBody, [$apiToken, $phoneNumber, $recipient, smsExtractOtp($message)]);
-    error_log('[iProgSMS] HTTP status=' . $status . '; phone=' . smsMaskPhone($recipient)
+    $safeResponse = smsRedactText($responseBody, [$apiKey, $senderId, $recipient, smsExtractOtp($message)]);
+    error_log('[UniSMS] HTTP status=' . $status . '; phone=' . smsMaskPhone($recipient)
         . '; response=' . ($safeResponse !== '' ? $safeResponse : '[empty response]')
-        . ($curlError !== '' ? '; cURL error=' . smsRedactText($curlError, [$apiToken]) : ''));
+        . ($curlError !== '' ? '; cURL error=' . smsRedactText($curlError, [$apiKey]) : ''));
 
     if (!is_string($response) || $status < 200 || $status >= 300) {
         throw new RuntimeException('We couldn\'t send the code. Please try again.');
     }
-    $messageId = smsIprogMessageId($responseBody);
-    if ($messageId === null) {
-        error_log('[iProgSMS] Successful HTTP status had an invalid JSON response; phone='
+    $referenceId = smsUniSmsReferenceId($responseBody);
+    if ($referenceId === null) {
+        error_log('[UniSMS] Successful HTTP status had an invalid JSON response; phone='
             . smsMaskPhone($recipient));
         throw new RuntimeException('We couldn\'t send the code. Please try again.');
     }
 
-    return ['provider' => 'iProgSMS', 'status' => $status, 'reference_id' => $messageId];
+    return ['provider' => 'UniSMS', 'status' => $status, 'reference_id' => $referenceId];
 }
 
 function smsMaskPhone(string $phone): string

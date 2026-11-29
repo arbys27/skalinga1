@@ -131,7 +131,7 @@ try {
     $reference = securityLogException('Registration SMS Error', $exception, [
         $code,
         $rawPhone,
-        (string)(skalingaConfig()['IPROG_API_TOKEN'] ?? '')
+        (string)(skalingaConfig()['UNISMS_API_KEY'] ?? '')
     ]);
     http_response_code(503);
     echo json_encode([
