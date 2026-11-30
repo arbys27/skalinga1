@@ -275,6 +275,10 @@
         <span class="dyid-hologram" aria-hidden="true">SK</span>
         <div class="dyid-main">
           <div class="dyid-person">
+            <div class="dyid-photo-frame" aria-hidden="true">
+              <img class="dyid-photo" id="verificationYouthPhoto" alt="" hidden>
+              <span class="dyid-photo-initials" id="verificationYouthInitials"></span>
+            </div>
             <div class="dyid-details">
               <span class="dyid-field-label">Youth member</span>
               <h4 class="dyid-name" id="verificationYouthName">Loading...</h4>
@@ -345,6 +349,7 @@ const form=$('printForm'),fileIn=$('document'),drop=$('drop');
 const val=n=>form.querySelector(`[name="${n}"]:checked`)?.value||'';
 const fmt=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 let verificationTokenId=null,verificationRequestId=null,verificationTimer=null,verificationPoller=null,verificationExpiresAt=0,verificationCodeExpiresAt=0;
+let profilePromise=null,currentUser=null;
 function sync(){
   const f=fileIn.files[0];
   $('sTitle').textContent=$('documentTitle').value.trim()||'Not set';
@@ -361,6 +366,32 @@ $('fileClear').onclick=()=>{fileIn.value='';sync()};
 drop.addEventListener('drop',ev=>{if(ev.dataTransfer.files.length){fileIn.files=ev.dataTransfer.files;sync()}});
 const step=d=>{const c=$('copies');c.value=Math.min(100,Math.max(1,(+c.value||1)+d));sync()};
 $('minus').onclick=()=>step(-1);$('plus').onclick=()=>step(1);
+
+async function loadUserProfile(){
+  try{
+    // Use the joined profile endpoint so the ID uses the authoritative youth name and photo.
+    const response=await fetch('api/get_user.php',{credentials:'same-origin',cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok||!data.success)throw new Error(data.error||data.message||'Unable to load your profile.');
+    const name=(typeof data.name==='string'?data.name:`${data.firstname||''} ${data.lastname||''}`).trim();
+    if(!name)throw new Error('Your profile does not include your name.');
+    const memberId=typeof data.member_id==='string'?data.member_id.trim():'';
+    currentUser={...data,name,member_id:memberId&&!/^SK-XXXX-XXXX$/i.test(memberId)?memberId:'Unavailable',avatar_path:data.avatar_path||null,photo_status:data.photo_status||'none'};
+    return currentUser;
+  }catch(error){console.error('Error loading user profile:',error);currentUser=null;throw error}
+}
+
+function setDigitalIdPhoto(user){
+  const img=$('verificationYouthPhoto'),initialsEl=$('verificationYouthInitials');
+  if(!img)return;
+  const initials=(user.name||'Y').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'Y';
+  if(initialsEl)initialsEl.textContent=initials;
+  if(user.avatar_path&&user.photo_status!=='rejected'){
+    img.src=user.avatar_path.startsWith('http')?user.avatar_path:'api/photo/get_avatar.php';
+    img.hidden=false;
+    img.onerror=()=>{img.hidden=true};
+  }else img.hidden=true;
+}
 
 /* ---- modal ---- */
 const modal=$('digitalIdModal');
@@ -447,6 +478,7 @@ function renderPrintHistory(list){
 
 async function generateVerification(requestId){
   try{
+    const user=await(profilePromise||(profilePromise=loadUserProfile()));
     const csrf=await getCsrfToken();
     const response=await fetch('api/verification/generate.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({service_type:'print',purpose:'submit',request_id:requestId})});
     const data=await response.json();
@@ -456,8 +488,9 @@ async function generateVerification(requestId){
     verificationTokenId=data.token_id;
     verificationRequestId=requestId;
     verificationCodeExpiresAt=0;
-    $('verificationYouthName').textContent=data.request?.member_name||'Youth member';
-    $('verificationMemberId').textContent=`Member ID: ${data.request?.member_id||'Unavailable'}`;
+    $('verificationYouthName').textContent=user.name;
+    $('verificationMemberId').textContent=`Member ID: ${user.member_id||data.request?.member_id||'Unavailable'}`;
+    setDigitalIdPhoto(user);
     $('verificationDocument').textContent=`${data.request?.document_title||'Print request'} · ${data.purpose==='submit'?'Awaiting verification':'Claim verification'}`;
     $('verificationRequest').textContent=`REQ-${String(requestId).padStart(4,'0')}`;
     $('verificationStatus').textContent='Waiting for staff to scan your QR.';

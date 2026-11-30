@@ -192,7 +192,12 @@
           <span class="dyid-classification" id="verificationServiceLabel">Borrow service</span>
         </div>
         <div class="dyid-main">
-          <div class="dyid-person"><div class="dyid-details">
+          <div class="dyid-person">
+            <div class="dyid-photo-frame" aria-hidden="true">
+              <img class="dyid-photo" id="verificationYouthPhoto" alt="" hidden>
+              <span class="dyid-photo-initials" id="verificationYouthInitials"></span>
+            </div>
+            <div class="dyid-details">
             <span class="dyid-field-label">Youth member</span>
             <h4 class="dyid-name" id="verificationYouthName">Loading...</h4>
             <span class="dyid-number-stamp"><span>Member number</span><strong id="verificationMemberId">Loading...</strong></span>
@@ -273,14 +278,27 @@ function renderHistory(meta=records.map(info)){
 /* ---- data ---- */
 async function loadUserProfile(){
   try{
-    const r=await fetch('api/get_user_profile.php?role=youth',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
-    if(!r.ok||!d.success||!d.user)throw new Error(d.error||'Unable to load your profile.');
-    const name=typeof d.user.name==='string'?d.user.name.trim():'';
-    if(!name||/^user$/i.test(name))throw new Error('Your profile does not include your name.');
-    const memberId=typeof d.user.member_id==='string'?d.user.member_id.trim():'';
-    currentUser={...d.user,name,member_id:memberId&&!/^SK-XXXX-XXXX$/i.test(memberId)?memberId:'Unavailable'};
+    // Use the joined profile endpoint so the ID uses the authoritative youth name and photo.
+    const r=await fetch('api/get_user.php',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
+    if(!r.ok||!d.success)throw new Error(d.error||d.message||'Unable to load your profile.');
+    const name=(typeof d.name==='string'?d.name:`${d.firstname||''} ${d.lastname||''}`).trim();
+    if(!name)throw new Error('Your profile does not include your name.');
+    const memberId=typeof d.member_id==='string'?d.member_id.trim():'';
+    currentUser={...d,name,member_id:memberId&&!/^SK-XXXX-XXXX$/i.test(memberId)?memberId:'Unavailable',avatar_path:d.avatar_path||null,photo_status:d.photo_status||'none'};
     return currentUser;
   }catch(e){console.error('Error loading user profile:',e);currentUser={};return null}
+}
+
+function setDigitalIdPhoto(user){
+  const img=$('verificationYouthPhoto'),initialsEl=$('verificationYouthInitials');
+  if(!img)return;
+  const initials=(user.name||'Y').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'Y';
+  if(initialsEl)initialsEl.textContent=initials;
+  if(user.avatar_path&&user.photo_status!=='rejected'){
+    img.src=user.avatar_path.startsWith('http')?user.avatar_path:'api/photo/get_avatar.php';
+    img.hidden=false;
+    img.onerror=()=>{img.hidden=true};
+  }else img.hidden=true;
 }
 async function loadBorrowHistory(){
   try{
@@ -327,6 +345,7 @@ async function openVerification(mode){
     if(!user||!user.name){profilePromise=null;throw new Error('Unable to load your name. Refresh the page and try again.')}
     $('verificationYouthName').textContent=user.name;
     $('verificationMemberId').textContent=user.member_id||'Unavailable';
+    setDigitalIdPhoto(user);
     setVerificationState('Generating your secure QR...',true);
     const csrf=await getCsrf();
     if(generation!==verificationGeneration)return;
