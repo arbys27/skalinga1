@@ -62,7 +62,7 @@
   <div class="app-container">
     <aside class="sidebar" id="adminSidebar"></aside>
     <main class="main-content">
-      <header class="top-header"><div class="header-left"><h2>KK Masterlist</h2><p id="dashboard-datetime">Official youth records</p></div><div class="header-right"><div class="user-profile-card"><div class="user-avatar-new" id="userAvatar">AD</div><div class="user-details"><h4 id="userFullName">Admin</h4><span class="user-role-badge" id="userRole">Staff</span></div></div></div></header>
+      <header class="top-header"><div class="header-left"><h2>KK Masterlist</h2><p id="dashboard-datetime">Official youth records</p></div><div class="header-right"><span id="userFullName" hidden>Admin</span></div></header>
       <div class="dashboard-content">
         <div class="search-filter-bar masterlist-toolbar">
           <div class="search-group"><input type="search" id="searchInput" class="search-input" placeholder="Search voter ID, name, or address"><select id="claimedFilter" class="filter-select" aria-label="Filter by account status"><option value="">All records</option><option value="0">Available for activation</option><option value="1">Already claimed</option></select></div>
@@ -242,7 +242,7 @@
       previewReady = false;
       await loadMasterlist();
     });
-fetch('api/check_admin_session.php').then(response => response.json()).then(data => { if (!data.authenticated) window.location.href = 'login.html'; else { document.getElementById('userFullName').textContent = data.admin.username; document.getElementById('userRole').textContent = data.admin.role; } });
+fetch('api/check_admin_session.php').then(response => response.json()).then(data => { if (!data.authenticated) window.location.href = 'login.html'; else { document.getElementById('userFullName').textContent = data.admin.username; } });
     loadMasterlist().catch(error => { report.textContent = error.message; });
   </script>
   <script src="js/auth-guard.js" data-roles="admin,sk_official"></script>

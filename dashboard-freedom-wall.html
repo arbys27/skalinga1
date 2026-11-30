@@ -39,10 +39,7 @@
     <main class="main-content">
       <header class="top-header">
         <div class="header-left"><h2>Freedom Wall</h2><p id="dashboard-datetime">Loading date and time...</p></div>
-        <div class="header-right"><div class="user-profile-card">
-          <div class="user-avatar-new" id="userAvatarInitials">--</div>
-          <div class="user-details"><h4 id="userFullName">Loading...</h4><span class="user-role-badge" id="userRole">Administrator</span></div>
-        </div></div>
+        <div class="header-right"><span id="userFullName" hidden>Loading...</span></div>
       </header>
       <div class="dashboard-content">
         <div class="freedom-toolbar" aria-label="Freedom Wall filters">
@@ -75,7 +72,7 @@
       const element=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node};
       async function request(url,options={}){const response=await fetch(url,{credentials:'same-origin',...options});const data=await response.json();if(!response.ok||!data.success)throw new Error(data.message||'The request could not be completed.');return data}
       function updateDateTime(){const now=new Date();document.getElementById('dashboard-datetime').textContent=`${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})} • ${now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`}
-      async function loadProfile(){try{const result=await request('api/get_user_profile.php');document.getElementById('userAvatarInitials').textContent=result.user.initials;document.getElementById('userFullName').textContent=result.user.name;document.getElementById('userRole').textContent=result.user.role}catch(error){console.error('Unable to load admin profile:',error)}}
+      async function loadProfile(){try{const result=await request('api/get_user_profile.php');document.getElementById('userFullName').textContent=result.user.name}catch(error){console.error('Unable to load admin profile:',error)}}
       function actionButton(label,className,callback){const button=element('button',`freedom-button ${className}`,label);button.type='button';button.addEventListener('click',callback);return button}
       function renderPost(post){
         const card=element('article','freedom-post'),header=element('div','freedom-post-header'),tags=element('div','freedom-post-meta');

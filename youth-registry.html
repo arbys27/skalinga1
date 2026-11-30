@@ -223,15 +223,7 @@
                 <h2>Youth Registry</h2>
                 <p id="dashboard-datetime">Loading date and time...</p>
             </div>
-            <div class="header-right">
-                <div class="user-profile-card">
-                    <div class="user-avatar-new" id="userAvatar">AD</div>
-                    <div class="user-details">
-                        <h4 id="userFullName">Admin</h4>
-                        <span class="user-role-badge" id="userRole">Staff</span>
-                    </div>
-                </div>
-            </div>
+            <div class="header-right"></div>
         </header>
 
         <div class="dashboard-content">
@@ -506,21 +498,12 @@ async function checkAdminSession() {
             return;
         }
         adminInfo = data.admin;
-        loadAdminProfile();
     } catch (error) {
         console.error('Session check error:', error);
         window.location.href = 'login.html';
     }
 }
 
-function loadAdminProfile() {
-    if (!adminInfo) return;
-    const initials = adminInfo.username.substring(0, 2).toUpperCase();
-    const roleDisplay = adminInfo.role === 'superadmin' ? 'Super Admin' : 'Staff Admin';
-    document.getElementById('userAvatar').textContent = initials;
-    document.getElementById('userFullName').textContent = adminInfo.username.charAt(0).toUpperCase() + adminInfo.username.slice(1);
-    document.getElementById('userRole').textContent = roleDisplay;
-}
 checkAdminSession();
 
 // ────────────────────────────────────────────────

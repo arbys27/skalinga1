@@ -82,15 +82,7 @@
                 <h2>Events Management</h2>
                 <p id="dashboard-datetime">Loading date and time...</p>
             </div>
-            <div class="header-right">
-                <div class="user-profile-card">
-                    <div class="user-avatar-new" id="userAvatarInitials">--</div>
-                    <div class="user-details">
-                        <h4 id="userFullName">Loading...</h4>
-                        <span class="user-role-badge" id="userRole">Administrator</span>
-                    </div>
-                </div>
-            </div>
+            <div class="header-right"><span id="userFullName" hidden>Loading...</span></div>
         </header>
 
         <div class="dashboard-content">
@@ -260,9 +252,7 @@ async function loadUserProfile() {
         
         if (result.success) {
             const user = result.user;
-            document.getElementById('userAvatarInitials').textContent = user.initials;
             document.getElementById('userFullName').textContent = user.name;
-            document.getElementById('userRole').textContent = user.role;
         } else {
             console.error('Error loading user profile:', result.error);
             // Fallback to defaults if not logged in

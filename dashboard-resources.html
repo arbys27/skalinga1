@@ -181,7 +181,7 @@ body.resources-sidebar-open{overflow:hidden}
   <main class="main-content">
     <header class="top-header">
       <div class="header-left"><button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Open navigation" aria-controls="adminSidebar" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button><div><h2>Resources &amp; Lending</h2><p id="dashboard-datetime">Loading date and time...</p></div></div>
-      <div class="header-right"><div class="user-profile-card"><div class="user-avatar-new" id="userAvatarInitials">--</div><div class="user-details"><h4 id="userFullName">Loading...</h4><span class="user-role-badge" id="userRole">Administrator</span></div></div></div>
+      <div class="header-right"><span id="userFullName" hidden>Loading...</span></div>
     </header>
 
     <div class="dashboard-content lm">
@@ -635,7 +635,7 @@ function viewLending(id){
 /* ---- profile + init ---- */
 async function loadUserProfile(){
   try{const r=await fetch('api/get_user_profile.php'),d=await r.json();
-    if(d.success){$('userAvatarInitials').textContent=d.user.initials;$('userFullName').textContent=d.user.name;$('userRole').textContent=d.user.role}
+    if(d.success){$('userFullName').textContent=d.user.name}
     else{console.error('Error loading user profile:',d.error);$('userFullName').textContent='Guest User'}}
   catch(e){console.error('Error fetching user profile:',e);$('userFullName').textContent='Guest User'}
 }

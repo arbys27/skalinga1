@@ -151,9 +151,27 @@
 .pr-box .pr-x{position:absolute;top:14px;right:14px;border:1px solid var(--ln)}
 .pr-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pr-modal-actions .pr-go{margin-top:0}
+.digital-id-open .loader-overlay{display:none!important;pointer-events:none}
+.pr-modal .digital-youth-id-card{margin:14px auto}
+.pr-modal .digital-youth-id-card .dyid-header{flex-wrap:wrap}
+.pr-modal .digital-youth-id-card .dyid-brand{flex:1}
+.pr-modal .digital-youth-id-card .dyid-main{grid-template-columns:minmax(0,1fr) 204px;gap:16px;padding:20px}
+.pr-modal .digital-youth-id-card .dyid-qr-panel{padding:10px;background:#fff}
+.pr-modal .digital-youth-id-card .dyid-qr-box{width:204px!important;height:204px!important;padding:12px;border-radius:4px;overflow:visible}
+.pr-modal .digital-youth-id-card .dyid-qr-box img,
+.pr-modal .digital-youth-id-card .dyid-qr-box canvas{width:180px!important;height:180px!important;image-rendering:pixelated}
+.pr-modal .digital-youth-id-card .dyid-qr-caption{font-size:.68rem}
 .pr-done{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .pr-done a,.pr-done button{flex:1;min-width:150px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:16px;font:700 14px var(--b);text-decoration:none;cursor:pointer;border:0}
 .pr-done a{background:var(--g);color:#fff}.pr-done button{background:#f1f6f3;color:var(--ink)}
+@media(max-width:560px){
+  .pr-modal{padding:10px}
+  .pr-box{max-height:calc(100vh - 20px);padding:20px 16px}
+  .pr-modal .digital-youth-id-card .dyid-header{gap:8px;padding:12px}
+  .pr-modal .digital-youth-id-card .dyid-classification{margin-left:0}
+  .pr-modal .digital-youth-id-card .dyid-main{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px}
+  .pr-modal .digital-youth-id-card .dyid-qr-panel{justify-self:center}
+}
 @media(prefers-reduced-motion:reduce){.pr *,.pr-modal *,.pr-toast{animation:none!important;transition:none!important}}
 @media(max-width:520px){.pr-opts.three{grid-template-columns:1fr}.pr-item{grid-template-columns:44px 1fr}.pr-item .st{grid-column:2;justify-self:start}}
 </style>
@@ -272,7 +290,6 @@
           </div>
           <span class="dyid-classification">Print service</span>
         </div>
-        <span class="dyid-hologram" aria-hidden="true">SK</span>
         <div class="dyid-main">
           <div class="dyid-person">
             <div class="dyid-photo-frame" aria-hidden="true">
@@ -395,7 +412,8 @@ function setDigitalIdPhoto(user){
 
 /* ---- modal ---- */
 const modal=$('digitalIdModal');
-const closeM=()=>{modal.hidden=true};
+const openM=()=>{modal.hidden=false;document.body.classList.add('digital-id-open')};
+const closeM=()=>{modal.hidden=true;document.body.classList.remove('digital-id-open')};
 $('closeModal').onclick=closeM;
 modal.addEventListener('click',e=>{if(e.target===modal)closeM()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeH()}});
@@ -514,7 +532,7 @@ async function generateVerification(requestId){
     verificationTimer=setInterval(updateCountdown,1000);
     clearInterval(verificationPoller);
     verificationPoller=setInterval(pollVerificationStatus,2500);
-    modal.hidden=false;
+    openM();
     $('cancelVerification').focus();
   }catch(error){showToast(error.message||'Unable to generate a verification QR.','error')}
 }
@@ -599,7 +617,7 @@ $('cancelVerification').addEventListener('click',async()=>{
         verificationTokenId=null;
         clearInterval(verificationTimer);
         $('serviceQRCode').replaceChildren();
-        modal.hidden=true;
+        closeM();
         return;
       }
       throw new Error(data.message||'Unable to cancel verification.');
@@ -611,7 +629,7 @@ $('cancelVerification').addEventListener('click',async()=>{
     verificationRequestId=null;
     $('serviceQRCode').replaceChildren();
     $('verificationCountdown').textContent='Cancelled.';
-    modal.hidden=true;
+    closeM();
   }catch(error){$('cancelVerification').disabled=false;showToast(error.message||'Unable to cancel verification.','error')}
 });
 

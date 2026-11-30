@@ -283,7 +283,6 @@
         body .home .quick-link {
             color: #fff !important;
         }
-        body .home #userFullName { font-family: 'IBM Plex Sans', sans-serif !important; }
         body .home .clock-card .clock-zone {
             background: rgba(40,0,20,.72) !important;
             border-color: rgba(255,255,255,.35) !important;
@@ -430,9 +429,8 @@
                     </nav>
                 </div>
 
-                <!-- Optional: keeps any other data-bind targets from erroring in dashboard-data.js -->
+                <!-- Optional: keeps data-bind targets from erroring in dashboard-data.js -->
                 <div class="data-hooks" aria-hidden="true">
-                    <span id="userAvatar">AD</span><span id="userFullName">Admin</span><span id="userRole">Staff</span>
                     <span data-bind="youth_active"></span><span data-bind="masterlist_total"></span><span data-bind="masterlist_claimed"></span>
                     <span data-bind="events_ongoing"></span><span data-bind="events_upcoming"></span><span data-bind="health_upcoming"></span>
                     <span data-bind="loans_overdue"></span><span data-bind="loans_active"></span><span data-bind="print_pending"></span><span data-bind="print_finished_today"></span>
@@ -506,9 +504,7 @@ updateClock();
 // ────────────────────────────────────────────────
 // Admin Session & Profile
 // ────────────────────────────────────────────────
-let adminInfo = null;
-
-async function loadAdminProfile() {
+async function checkAdminSession() {
     try {
         const response = await fetch('api/check_admin_session.php');
         const data = await response.json();
@@ -517,22 +513,11 @@ async function loadAdminProfile() {
             window.location.href = 'login.html';
             return;
         }
-        adminInfo = data.admin;
-        updateUserProfile();
     } catch (error) {
-        console.error('Profile load error:', error);
+        console.error('Session check error:', error);
     }
 }
-
-function updateUserProfile() {
-    if (!adminInfo) return;
-    const initials = adminInfo.username.substring(0, 2).toUpperCase();
-    const roleDisplay = adminInfo.role === 'superadmin' ? 'Super Admin' : 'Staff Admin';
-    document.getElementById('userAvatar').textContent = initials;
-    document.getElementById('userFullName').textContent = adminInfo.username.charAt(0).toUpperCase() + adminInfo.username.slice(1);
-    document.getElementById('userRole').textContent = roleDisplay;
-}
-loadAdminProfile();
+checkAdminSession();
 
 // ────────────────────────────────────────────────
 // Logout confirmation

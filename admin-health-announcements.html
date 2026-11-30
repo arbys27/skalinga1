@@ -122,7 +122,7 @@ table.ht{width:100%;border-collapse:collapse;font-size:14px}
   <main class="main-content">
     <header class="top-header">
       <div class="header-left"><h2>Health Announcements</h2><p id="dashboard-datetime">Manage SK health programs and activities</p></div>
-      <div class="header-right"><div class="user-profile-card"><div class="user-avatar-new" id="userAvatarInitials">--</div><div class="user-details"><h4 id="userFullName">Loading...</h4><span class="user-role-badge" id="userRole">Administrator</span></div></div></div>
+      <div class="header-right"><span id="userFullName" hidden>Loading...</span></div>
     </header>
 
     <section class="dashboard-content hm">
@@ -348,7 +348,7 @@ $('rows').addEventListener('click',e=>{
 setTimeout(async()=>{
   if($('userFullName').textContent!=='Loading...')return;
   try{const r=await fetch('api/get_user_profile.php'),d=await r.json();
-    if(d.success){$('userAvatarInitials').textContent=d.user.initials;$('userFullName').textContent=d.user.name;$('userRole').textContent=d.user.role}}catch(e){}
+    if(d.success){$('userFullName').textContent=d.user.name}}catch(e){}
 },1500);
 
 load();
